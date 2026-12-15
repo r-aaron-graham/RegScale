@@ -27,3 +27,5 @@ jobs:
           docker run -d --name reviewer-smoke -p 127.0.0.1:8000:8000 reviewer-smoke
           trap 'docker logs reviewer-smoke; docker rm -f reviewer-smoke' EXIT
           curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 1 --max-time 3 http://127.0.0.1:8000/docs
+          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8000/query -H 'Content-Type: application/json' -d '{"question":"AC-2 review evidence"}' | python -c 'import json,sys; r=json.load(sys.stdin); assert r["citation"]["line"] == 17 and "one year" in r["answer"]'
+          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8000/query -H 'Content-Type: application/json' -d '{"question":"AC-2 and AC-3"}' | python -c 'import json,sys; assert json.load(sys.stdin) == {"answer":None,"sources":[]}'
